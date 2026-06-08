@@ -21,7 +21,7 @@ const verifyAccessToken = (token) => {
     return jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET)
 }
 const verifyRefreshToken = (token) => {
-    return jwt.verify(token, process.env.JWT_REFRESH_TOKEN_SECRET)
+    return jwt.verify(token, process.env.JWT_REFRESH_TOKEN_SECRET) // vulurnablity [look into it later-on]
 }
 
 const generateResetToken =  () => {
@@ -33,10 +33,11 @@ const generateResetToken =  () => {
 
 
 
-export default {
+export  {
     generateResetToken,
     generateAccessToken,
     verifyAccessToken,
     generateRefreshToken,
-    verifyRefreshToken
+    verifyRefreshToken,
+    generateHash
 }

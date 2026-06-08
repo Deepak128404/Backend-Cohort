@@ -6,4 +6,6 @@ const router = express.Router()
 
 const registerRoute = router.post("/register", validate(RegisterDto), register.register)
 
-export default {registerRoute}
+export  {
+    registerRoute
+}

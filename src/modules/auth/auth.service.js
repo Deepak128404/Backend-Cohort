@@ -2,7 +2,6 @@ import User from "./auth.model.js"
 import ApiError from "../../common/utils/api-error.js"
 import randomToken from "../../common/utils/jwt.utils.js"
 import jwtUtils from "../../common/utils/jwt.utils.js"
-import { verify } from "jsonwebtoken"
 
 const register = async ({name, email, role, password}) => {
     // user registration return user
@@ -15,12 +14,13 @@ const register = async ({name, email, role, password}) => {
         name,
         email,
         role,
-        password,
+        password, // Clear Text Now // Will need to Hash later-on
         verificationToken: hashedToken
     })
     // TODO REMOVE UNWANTED INFROMATION 
     console.log(user)
-    return user
+    console.log(user.toObject())
+    return user.toObject()
 }
 
 const login = async ({email, password}) => {
@@ -33,6 +33,9 @@ const login = async ({email, password}) => {
     
     //somehow will check password
 
+    const correctPassword = await user.comparePassword(password)
+    if(!correctPassword) throw ApiError.unauthorized("Invalid Email Or Password")
+        
     if(!user.isVerified) throw ApiError.forbidden("user account is not verified")
     
         const accessToken =  jwtUtils.generateAccessToken({id: user.id, role: user.role})
@@ -41,29 +44,44 @@ const login = async ({email, password}) => {
         user.refreshToken = jwtUtils.genrateHash(refreshToken)
         await user.save({validateBeforeSave: false})
 
-        const userObj = user
-        return {user, accessToken, refreshToken}
+        const userObj = user.toObject()
+        return {userObj, accessToken, refreshToken}
     }
 
-
-
 const refresh = async (token) =>{
-    if(!token) ApiError.unauthorized("Refresh Token not Found")
+    if(!token) throw ApiError.unauthorized("Refresh Token not Found")
 
     const decoded = jwtUtils.verifyRefreshToken(token)
 
-    if(!decoded) throw ApiError.unauthorized("Invalid Refresh Token")
-
     const user = await User.findById({id: decoded.id}).select("+refreshToken")
-    if(!user) ApiError.forbidden("User Not Found With This Token")
-
+    if(!user) throw ApiError.forbidden("User Not Found With This Token")
+    console.log(`Old Refresh Token : ${user.refreshToken}`)
+    if(token !== jwtUtils.generateHash(user.refreshToken)) throw ApiError.unauthorized("Invalid Refresh Token")
+    
     const accessToken = jwtUtils.generateAccessToken({id: user.id, role: user.role})
     const refreshToken = jwtUtils.generateRefreshToken({id: user.id})
 
     user.refreshToken = refreshToken
     await user.save()
-
+    console.log(`New Refresh Token: ${user.refreshToken}`)
     return {accessToken, refreshToken}
 }
 
-export {register}
+const forgotPassword = async (email) => {
+    // pseudo code from eraser
+}
+
+const resetPassword = async ({token, password}) => {
+    // pseudo code from eraser
+}
+
+const isVerified = async (token) => {
+    // find user based on token
+    // if found user.isVerified: true
+}
+
+const logout = async (userId) => {
+    // find user in db and update accesss token to null
+}
+
+export { register, login, refresh, forgotPassword, resetPassword, isVerified }

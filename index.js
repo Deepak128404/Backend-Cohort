@@ -1,19 +1,19 @@
 import app from "./src/app.js";
 import 'dotenv/config'
 import connectDb from "./src/common/config/db.js";
-import allRouter from "./src/modules/auth/auth.route.js"
+
 
 
 const start = async () => {
     // connect to db
 
-    await connectDb()
+    await connectDb() // see lateron
     app.listen(port, () => {
         console.log(`app is listening on port: ${port} on environment: ${process.env.PORT} `)
     })
 }
 
-app.get("/api/auth", allRouter.registerRoute)
+
 
 start().catch((err) => {
 

@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs"
+import ApiError from "../../common/utils/api-error";
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -48,4 +50,25 @@ const userSchema = new mongoose.Schema({
     
 }, { timestamps: true })
 
+// hash password before saving (only hash when password field is modified)
+// save salt in db (TODO) 
+userSchema.pre('save', async function (next) {
+// next is not needed // todo later on
+    console.log("############### pre-save password hook running #############")
+   try {
+     if(this.isModified('password')) {
+     this.password = await bcrypt.hash(this.password, 12)
+ 
+        next()
+     } else next()
+   } catch (error) {
+    console.error(error)
+   }
+})
+
+// mongoose methods => to compare passwords
+userSchema.methods.comparePassword = async function (userPassword) {
+    console.log("### running for Compare Passord")
+    return bcrypt.compare(userPassword, this.password)
+}
 export default mongoose.model('User', userSchema);
